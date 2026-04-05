@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "I8ebFkbw8kpxF7iYZcw5s"
+uri = "file://artifacts/chef-app/assets/images/icon.png"
+type = "image"
+title = "generated_image"

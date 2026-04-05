@@ -16,6 +16,17 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+### CoRide Kitchen — Chef App (`artifacts/chef-app`)
+- **Type**: Expo (React Native) mobile app
+- **Name**: KitchenOS
+- **Theme**: Dark kitchen theme — bg `#0E0F0C`, amber `#D4873A`, teal `#1D9E75`, coral `#D85A30`, purple `#8B7CF6`
+- **Screens**: Home/Dashboard, Live Orders (KDS), History/Earnings, Menu Manager, Chef Profile
+- **State**: AsyncStorage + React Context (`context/AppContext.tsx`)
+- **Data**: Mock data (Indian food delivery context, INR currency)
+- **Key files**: `constants/colors.ts`, `context/AppContext.tsx`, `app/(tabs)/*.tsx`
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages

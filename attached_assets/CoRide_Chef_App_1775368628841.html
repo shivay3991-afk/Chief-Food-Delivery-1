@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>CoRide Kitchen — Chef App</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E0F0C;
+  --bg2:#141510;
+  --bg3:#1C1E18;
+  --bg4:#242620;
+  --card:#1C1E18;
+  --card2:#222420;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --border3:rgba(255,255,255,0.18);
+  --amber:#D4873A;
+  --amber-lt:#F5C87A;
+  --amber-bg:rgba(212,135,58,0.12);
+  --amber-glow:rgba(212,135,58,0.2);
+  --teal:#1D9E75;
+  --teal-lt:#5DCAA5;
+  --teal-bg:rgba(29,158,117,0.12);
+  --teal-glow:rgba(29,158,117,0.2);
+  --coral:#D85A30;
+  --coral-bg:rgba(216,90,48,0.12);
+  --purple:#8B7CF6;
+  --purple-bg:rgba(139,124,246,0.12);
+  --red:#E05252;
+  --red-bg:rgba(224,82,82,0.12);
+  --text:#E8E6E0;
+  --text2:#8A8880;
+  --text3:#4A4946;
+  --dark:#0E0F0C;
+  --white:#F0EEE8;
+  --nav-h:66px;
+  --top-h:58px;
+  --r:14px;
+  --r-sm:9px;
+  --r-xs:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  max-width:430px;margin:0 auto;
+  position:relative;overflow:hidden;height:100vh;
+}
+
+/* ── Shell ── */
+.shell{display:flex;flex-direction:column;height:100vh}
+.topbar{
+  height:var(--top-h);
+  background:rgba(14,15,12,0.95);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 18px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-shrink:0;position:relative;z-index:20;
+}
+.content{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:calc(var(--nav-h)+16px);
+  scroll-behavior:smooth;
+}
+.content::-webkit-scrollbar{display:none}
+
+/* ── Pages ── */
+.page{display:none}
+.page.active{display:block;animation:pageIn .25s ease both}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Nav ── */
+.nav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:430px;height:var(--nav-h);
+  background:rgba(14,15,12,0.97);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 4px;z-index:100;
+}
+.ni{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  cursor:pointer;padding:8px 14px;border-radius:10px;
+  transition:all .2s;min-width:58px;position:relative;
+}
+.ni-icon{width:22px;height:22px;display:flex;align-items:center;justify-content:center}
+.ni-icon svg{width:21px;height:21px;stroke:var(--text3);stroke-width:1.8;fill:none;transition:all .25s}
+.ni-lbl{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:.02em;transition:color .2s}
+.ni.active .ni-icon svg{stroke:var(--amber)}
+.ni.active .ni-lbl{color:var(--amber)}
+.ni-badge{
+  position:absolute;top:5px;right:10px;
+  min-width:16px;height:16px;border-radius:8px;
+  background:var(--coral);color:#fff;
+  font-size:9px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 4px;
+}
+.ni-dot{
+  position:absolute;bottom:1px;
+  width:16px;height:3px;border-radius:2px;
+  background:var(--amber);opacity:0;transition:opacity .2s;
+}
+.ni.active .ni-dot{opacity:1}
+
+/* ── Topbar elements ── */
+.tb-logo{
+  font-family:'Playfair Display',serif;
+  font-size:18px;font-weight:700;
+  color:var(--white);letter-spacing:-.01em;
+}
+.tb-logo span{color:var(--amber);font-style:italic}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-status{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  background:var(--teal-bg);border:1px solid rgba(29,158,117,.25);
+  cursor:pointer;transition:all .2s;
+}
+.tb-status.offline{background:var(--red-bg);border-color:rgba(224,82,82,.25)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.tb-status.offline .status-dot{background:var(--red)}
+.status-lbl{font-size:11.5px;font-weight:600;color:var(--teal-lt)}
+.tb-status.offline .status-lbl{color:#F08080}
+.ib{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .2s;position:relative;
+}
+.ib svg{width:16px;height:16px;stroke:var(--text2);stroke-width:1.8;fill:none}
+.notif-pip{
+  position:absolute;top:5px;right:5px;
+  width:7px;height:7px;border-radius:50%;
+  background:var(--amber);border:1.5px solid var(--bg);
+}
+
+/* ── Common ── */
+.section{padding:20px 18px 0}
+.s-title{
+  font-family:'Playfair Display',serif;
+  font-size:16px;font-weight:600;color:var(--white);
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;
+}
+.s-title-plain{
+  font-size:11px;font-weight:600;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--text2);
+  margin-bottom:12px;
+}
+.see-all{
+  font-size:11.5px;font-weight:500;color:var(--amber);cursor:pointer;
+  font-family:'DM Sans',sans-serif;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 10px;border-radius:20px;
+  font-size:10.5px;font-weight:600;white-space:nowrap;
+}
+.c-amber{background:var(--amber-bg);color:var(--amber-lt);border:1px solid rgba(212,135,58,.25)}
+.c-teal{background:var(--teal-bg);color:var(--teal-lt);border:1px solid rgba(29,158,117,.25)}
+.c-coral{background:var(--coral-bg);color:#F0806A;border:1px solid rgba(216,90,48,.25)}
+.c-purple{background:var(--purple-bg);color:#B4AAFB;border:1px solid rgba(139,124,246,.25)}
+.c-red{background:var(--red-bg);color:#F08080;border:1px solid rgba(224,82,82,.25)}
+.c-gray{background:var(--bg4);color:var(--text2);border:1px solid var(--border)}
+.mono{font-family:'DM Mono',monospace}
+.divider{height:1px;background:var(--border);margin:4px 0}
+
+/* ── Metric cards ── */
+.metrics-grid{
+  display:grid;gap:10px;padding:0 18px;
+}
+.metrics-grid.two{grid-template-columns:1fr 1fr}
+.metrics-grid.three{grid-template-columns:repeat(3,1fr)}
+.metric{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;
+}
+.metric-icon{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+}
+.metric-icon svg{width:16px;height:16px;stroke-width:2;fill:none}
+.metric-val{
+  font-family:'DM Mono',monospace;
+  font-size:22px;font-weight:500;color:var(--white);
+  margin-bottom:3px;line-height:1;
+}
+.metric-lbl{font-size:11px;color:var(--text2);letter-spacing:.03em}
+.metric-delta{
+  font-size:10.5px;font-weight:600;margin-top:6px;
+  display:flex;align-items:center;gap:3px;
+}
+.delta-up{color:var(--teal-lt)}
+.delta-dn{color:var(--coral)}
+
+/* ── Btn ── */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  height:50px;border-radius:var(--r-sm);border:none;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:600;letter-spacing:.02em;transition:all .2s;
+}
+.btn-amber{background:var(--amber);color:#fff}
+.btn-amber:hover{background:#C0751F;transform:translateY(-1px)}
+.btn-amber:active{transform:scale(.97)}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:active{transform:scale(.97)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:active{background:var(--bg3)}
+.btn-danger{background:var(--red-bg);color:#F08080;border:1px solid rgba(224,82,82,.3)}
+.btn-ghost{background:var(--bg3);color:var(--text)}
+.btn-ghost:active{background:var(--bg4)}
+
+/* input */
+.inp-lbl{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin-bottom:7px;display:block}
+.inp{
+  width:100%;height:48px;background:var(--bg3);
+  border:1.5px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;
+  padding:0 14px;outline:none;transition:border-color .2s,background .2s;
+}
+.inp:focus{border-color:var(--amber);background:var(--bg2);box-shadow:0 0 0 3px var(--amber-glow)}
+.inp::placeholder{color:var(--text3)}
+
+/* toggle */
+.toggle-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+}
+.toggle-track{
+  width:44px;height:25px;border-radius:13px;
+  background:var(--bg4);border:1px solid var(--border2);
+  position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;
+}
+.toggle-track.on{background:var(--teal)}
+.toggle-thumb{
+  width:19px;height:19px;border-radius:50%;background:#fff;
+  position:absolute;top:2px;left:2px;
+  transition:transform .2s cubic-bezier(.4,0,.2,1);
+}
+.toggle-track.on .toggle-thumb{transform:translateX(19px)}
+
+/* menu item */
+.menu-item{
+  display:flex;align-items:center;gap:14px;
+  padding:15px 18px;border-bottom:1px solid var(--border);
+  cursor:pointer;background:var(--card);transition:background .15s;
+}
+.menu-item:active{background:var(--bg4)}
+.mi-icon{
+  width:38px;height:38px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mi-icon svg{width:17px;height:17px;stroke-width:1.8;fill:none}
+.mi-text{flex:1}
+.mi-title{font-size:14px;font-weight:500;color:var(--white);margin-bottom:1px}
+.mi-sub{font-size:12px;color:var(--text2)}
+.mi-right{display:flex;align-items:center;gap:8px}
+.mi-arrow{width:6px;height:6px;border-right:1.5px solid var(--text3);border-top:1.5px solid var(--text3);transform:rotate(45deg)}
+.mi-val{font-size:12.5px;font-weight:500;color:var(--text2)}
+
+/* Toast */
+.toast{
+  position:fixed;top:72px;left:50%;
+  transform:translateX(-50%) translateY(-16px);
+  background:var(--bg3);border:1px solid var(--border2);color:var(--text);
+  padding:11px 18px;border-radius:var(--r-sm);
+  font-size:13px;font-weight:500;
+  z-index:300;pointer-events:none;opacity:0;
+  transition:all .3s cubic-bezier(.4,0,.2,1);
+  display:flex;align-items:center;gap:9px;
+  box-shadow:0 8px 28px rgba(0,0,0,.4);white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.t-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0}
+
+/* ═══════════════════════════════════════
+   HOME / DASHBOARD
+═══════════════════════════════════════ */
+.hero{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:20px 18px 22px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;
+  top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,var(--amber-glow) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.hero-greet{font-size:12px;color:var(--text2);margin-bottom:3px}
+.hero-name{
+  font-family:'Playfair Display',serif;
+  font-size:22px;font-weight:700;color:var(--white);letter-spacing:-.01em;
+}
+.hero-avatar{
+  width:50px;height:50px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),#8A5520);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-weight:700;font-size:18px;color:#fff;
+  border:2px solid rgba(255,255,255,.1);flex-shrink:0;
+}
+.hero-earnings{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.hero-earn-main .label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.hero-earn-main .amount{
+  font-family:'DM Mono',monospace;
+  font-size:30px;font-weight:500;color:var(--amber-lt);letter-spacing:-.02em;
+}
+.hero-earn-main .sub{font-size:11px;color:var(--text3);margin-top:2px}
+.hero-earn-bars{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.earn-bar-row{display:flex;align-items:center;gap:8px}
+.earn-bar-lbl{font-size:10px;color:var(--text2);width:20px;text-align:right}
+.earn-bar-track{
+  width:70px;height:5px;border-radius:3px;background:var(--bg4);overflow:hidden;
+}
+.earn-bar-fill{height:100%;border-radius:3px}
+
+/* Live orders strip */
+.live-strip{
+  display:flex;gap:10px;overflow-x:auto;padding:0 18px;scrollbar-width:none;
+}
+.live-strip::-webkit-scrollbar{display:none}
+.live-card{
+  flex-shrink:0;width:140px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px;cursor:pointer;
+  transition:all .2s;
+}
+.live-card:active{transform:scale(.96)}
+.live-card.urgent{border-color:rgba(224,82,82,.4);background:var(--red-bg)}
+.live-card.new{border-color:rgba(212,135,58,.4);background:var(--amber-bg)}
+.lc-time{
+  font-family:'DM Mono',monospace;
+  font-size:20px;font-weight:500;color:var(--white);
+  margin-bottom:4px;
+}
+.lc-time.urgent{color:var(--red)}
+.lc-name{font-size:12px;color:var(--text2);margin-bottom:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lc-status{font-size:10px;font-weight:600;letter-spacing:.04em}
+
+/* Quick actions */
+.qa-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 18px;
+}
+.qa-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px;
+  cursor:pointer;transition:all .2s;
+  display:flex;flex-direction:column;gap:10px;
+}
+.qa-card:active{transform:scale(.97)}
+.qa-icon{
+  width:38px;height:38px;border-radius:var(--r-sm);
+  display:flex;align-items:center;justify-content:center;
+}
+.qa-icon svg{width:18px;height:18px;stroke-width:2;fill:none}
+.qa-title{font-size:13.5px;font-weight:600;color:var(--white)}
+.qa-sub{font-size:11px;color:var(--text2)}
+
+/* Dish performance */
+.dish-row{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 18px;border-bottom:1px solid var(--border);
+}
+.dish-emoji{
+  width:42px;height:42px;border-radius:var(--r-sm);
+  background:var(--bg3);font-size:22px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.dish-info{flex:1}
+.dish-name{font-size:13.5px;font-weight:500;color:var(--white);margin-bottom:3px}
+.dish-bar-wrap{height:4px;background:var(--bg4);border-radius:2px;margin-bottom:3px;overflow:hidden}
+.dish-bar{height:100%;border-radius:2px;background:var(--amber)}
+.dish-meta{font-size:11px;color:var(--text2)}
+.dish-sales{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:var(--amber-lt)}
+
+/* ═══════════════════════════════════════
+   ORDERS PAGE (KDS)
+═══════════════════════════════════════ */
+.orders-tabs{
+  display:flex;background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:0 18px;
+}
+.o-tab{
+  flex:1;padding:14px 0;text-align:center;
+  font-size:12.5px;font-weight:600;color:var(--text2);
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .2s;letter-spacing:.02em;
+}
+.o-tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+
+.ticket{
+  margin:14px 18px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+  transition:all .2s;
+}
+.ticket.new{border-color:rgba(212,135,58,.5);box-shadow:0 0 0 1px rgba(212,135,58,.15)}
+.ticket.cooking{border-color:rgba(29,158,117,.4)}
+.ticket.ready{border-color:rgba(139,124,246,.4)}
+.ticket-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;border-bottom:1px solid var(--border);
+}
+.ticket-id{
+  font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);
+}
+.ticket-time{
+  font-family:'DM Mono',monospace;font-size:12px;font-weight:500;
+}
+.ticket-time.urgent{color:var(--red);animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.ticket-time.ok{color:var(--amber-lt)}
+.ticket-time.cool{color:var(--text2)}
+.ticket-customer{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 16px;border-bottom:1px solid var(--border);
+}
+.t-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--text2);flex-shrink:0;
+}
+.t-name{font-size:12.5px;font-weight:500;color:var(--text2)}
+.t-dist{font-size:11px;color:var(--text3);margin-left:auto;
+  font-family:'DM Mono',monospace}
+.ticket-items{padding:10px 16px}
+.t-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:7px 0;border-bottom:1px solid var(--border);
+  font-size:13px;
+}
+.t-item:last-child{border:none}
+.t-item-qty{
+  width:22px;height:22px;border-radius:5px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:11px;font-weight:500;color:var(--amber-lt);
+  flex-shrink:0;margin-right:10px;
+}
+.t-item-name{flex:1;color:var(--text)}
+.t-item-note{
+  font-size:11px;color:var(--text3);
+  background:var(--bg3);border-radius:4px;
+  padding:2px 7px;margin-left:8px;
+}
+.t-item-price{font-family:'DM Mono',monospace;font-size:12.5px;font-weight:500;color:var(--text2)}
+.ticket-footer{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:12px 16px;background:var(--bg2);border-top:1px solid var(--border);
+}
+.ticket-total{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 16px 12px;
+}
+.t-total-lbl{font-size:12px;color:var(--text2)}
+.t-total-val{font-family:'DM Mono',monospace;font-size:15px;font-weight:500;color:var(--white)}
+.t-btn{
+  height:36px;border-radius:7px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;
+  transition:all .18s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.t-btn-accept{background:var(--amber);color:#fff}
+.t-btn-accept:active{transform:scale(.95)}
+.t-btn-ready{background:var(--teal);color:#fff}
+.t-btn-ready:active{transform:scale(.95)}
+.t-btn-decline{background:var(--red-bg);color:#F08080;border:1px solid rgba(224,82,82,.3)}
+.t-btn-decline:active{transform:scale(.95)}
+.t-btn-dispatch{background:var(--purple-bg);color:#B4AAFB;border:1px solid rgba(139,124,246,.3)}
+
+/* ═══════════════════════════════════════
+   HISTORY PAGE
+═══════════════════════════════════════ */
+.earnings-banner{
+  margin:16px 18px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;
+  position:relative;overflow:hidden;
+}
+.earnings-banner::before{
+  content:'';position:absolute;bottom:-40px;right:-30px;
+  width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle,var(--amber-glow) 0%,transparent 70%);
+}
+.eb-row{display:flex;align-items:flex-start;justify-content:space-between}
+.eb-period{font-size:11px;color:var(--text2);margin-bottom:4px}
+.eb-amount{
+  font-family:'DM Mono',monospace;font-size:28px;font-weight:500;color:var(--amber-lt);
+}
+.eb-change{font-size:11.5px;color:var(--teal-lt);margin-top:4px}
+.eb-pills{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+
+.period-tabs{
+  display:flex;gap:6px;padding:0 18px;margin-bottom:16px;
+}
+.period-tab{
+  padding:7px 14px;border-radius:20px;font-size:12px;font-weight:600;
+  border:1px solid var(--border);color:var(--text2);cursor:pointer;
+  transition:all .2s;
+}
+.period-tab.active{background:var(--amber);border-color:var(--amber);color:#fff}
+
+.hist-row{
+  display:flex;align-items:center;gap:14px;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+  background:var(--card);cursor:pointer;
+}
+.hist-icon{
+  width:44px;height:44px;border-radius:var(--r-sm);
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.hist-info{flex:1}
+.hist-order{font-size:14px;font-weight:500;color:var(--white);margin-bottom:2px}
+.hist-sub{font-size:12px;color:var(--text2)}
+.hist-meta{text-align:right}
+.hist-amount{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--amber-lt);margin-bottom:3px}
+.hist-rating{font-size:11px;color:var(--text2)}
+.hist-stars{color:var(--amber);letter-spacing:-2px}
+
+.mini-chart{
+  padding:0 18px;margin-bottom:16px;
+}
+.chart-bars{
+  display:flex;align-items:flex-end;gap:8px;height:80px;
+}
+.c-bar{
+  flex:1;border-radius:4px 4px 0 0;
+  background:var(--bg3);border:1px solid var(--border);
+  position:relative;cursor:pointer;transition:background .2s;min-height:4px;
+}
+.c-bar:hover,.c-bar.active{background:var(--amber)}
+.c-bar-lbl{
+  text-align:center;font-size:9.5px;color:var(--text3);margin-top:5px;
+  font-family:'DM Mono',monospace;
+}
+
+/* ═══════════════════════════════════════
+   MENU PAGE (extra)
+═══════════════════════════════════════ */
+.menu-item-card{
+  margin:10px 18px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);overflow:hidden;
+}
+.mic-header{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+}
+.mic-emoji{
+  width:52px;height:52px;border-radius:var(--r-sm);
+  background:var(--bg3);font-size:26px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.mic-info{flex:1}
+.mic-name{font-size:15px;font-weight:600;color:var(--white);margin-bottom:4px}
+.mic-price{font-family:'DM Mono',monospace;font-size:14px;font-weight:500;color:var(--amber-lt)}
+.mic-controls{display:flex;gap:8px;padding:10px 16px;background:var(--bg2);border-top:1px solid var(--border);align-items:center}
+.mic-rating{font-size:12px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.mic-orders{font-size:11px;color:var(--text3);margin-left:auto}
+.mic-toggle{
+  width:38px;height:22px;border-radius:11px;
+  background:var(--teal);border:none;cursor:pointer;
+  position:relative;flex-shrink:0;transition:background .2s;
+}
+.mic-toggle.off{background:var(--bg4);border:1px solid var(--border2)}
+.mic-thumb{
+  width:16px;height:16px;border-radius:50%;background:#fff;
+  position:absolute;top:2px;left:2px;
+  transition:transform .2s;pointer-events:none;
+}
+.mic-toggle.off .mic-thumb{transform:none}
+.mic-toggle:not(.off) .mic-thumb{transform:translateX(16px)}
+
+/* Ghost menu badge */
+.ghost-label{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:20px;
+  background:var(--purple-bg);border:1px solid rgba(139,124,246,.25);
+  font-size:10px;font-weight:600;color:#B4AAFB;
+  margin-left:8px;
+}
+
+/* ═══════════════════════════════════════
+   PROFILE PAGE
+═══════════════════════════════════════ */
+.profile-hero{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:24px 18px 20px;position:relative;overflow:hidden;
+}
+.profile-hero::after{
+  content:'';position:absolute;bottom:-50px;right:-40px;
+  width:180px;height:180px;border-radius:50%;
+  background:radial-gradient(circle,var(--teal-glow) 0%,transparent 70%);
+}
+.ph-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.ph-avatar{
+  width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--amber),#6B3A12);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-weight:700;font-size:26px;color:#fff;
+  border:3px solid rgba(212,135,58,.3);flex-shrink:0;
+}
+.ph-info{flex:1;padding-top:4px}
+.ph-name{
+  font-family:'Playfair Display',serif;font-weight:700;font-size:20px;
+  color:var(--white);margin-bottom:3px;
+}
+.ph-handle{font-size:12px;color:var(--text2);margin-bottom:10px}
+.ph-chips{display:flex;gap:6px;flex-wrap:wrap}
+.ph-edit-btn{
+  height:34px;padding:0 14px;border-radius:20px;
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text2);font-size:12px;font-weight:500;
+  cursor:pointer;font-family:'DM Sans',sans-serif;
+  display:flex;align-items:center;gap:6px;
+}
+.ph-edit-btn svg{width:13px;height:13px;stroke:var(--text2);stroke-width:2;fill:none}
+
+.ph-stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--border);border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+}
+.ph-stat{
+  background:var(--bg);padding:16px 8px;text-align:center;
+}
+.ph-stat-val{
+  font-family:'DM Mono',monospace;font-size:17px;font-weight:500;
+  color:var(--white);margin-bottom:4px;
+}
+.ph-stat-lbl{font-size:10px;color:var(--text2);letter-spacing:.03em}
+
+/* Co-op card */
+.coop-card{
+  margin:16px 18px;
+  background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  border:1px solid rgba(212,135,58,.2);
+  border-radius:var(--r);padding:18px;
+  position:relative;overflow:hidden;
+}
+.coop-card::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,var(--amber-glow) 0%,transparent 70%);
+}
+.cc-title{
+  font-family:'Playfair Display',serif;font-size:15px;font-weight:600;
+  color:var(--white);margin-bottom:3px;
+}
+.cc-sub{font-size:12px;color:var(--text2);margin-bottom:14px}
+.cc-bar-wrap{height:7px;background:var(--bg4);border-radius:4px;margin-bottom:10px;overflow:hidden}
+.cc-bar{
+  height:100%;background:linear-gradient(90deg,var(--amber),var(--amber-lt));
+  border-radius:4px;animation:growBar .8s cubic-bezier(.4,0,.2,1) both .4s;
+}
+@keyframes growBar{from{width:0}to{}}
+.cc-meta{display:flex;justify-content:space-between;align-items:center}
+.cc-tokens{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)}
+.cc-tokens span{color:var(--amber-lt)}
+
+/* Kitchen stats row */
+.kitchen-stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  padding:0 18px;margin-bottom:16px;
+}
+.ks-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px;
+  display:flex;flex-direction:column;gap:3px;
+}
+.ks-label{font-size:11px;color:var(--text2)}
+.ks-val{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--white)}
+.ks-tag{font-size:10px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- TOP BAR -->
+<div class="topbar" id="topbar">
+  <div class="tb-logo">Kitchen<span>OS</span></div>
+  <div class="tb-right">
+    <div class="tb-status" id="statusToggle" onclick="toggleStatus()">
+      <div class="status-dot"></div>
+      <span class="status-lbl" id="statusLbl">Online</span>
+    </div>
+    <div class="ib" onclick="toast('2 new notifications')">
+      <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <div class="notif-pip"></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content" id="content">
+
+<!-- ══════ HOME PAGE ══════ -->
+<div class="page active" id="p-home">
+
+  <!-- Hero earnings -->
+  <div class="hero">
+    <div class="hero-top">
+      <div>
+        <div class="hero-greet">Good afternoon, Chef</div>
+        <div class="hero-name">Priya Menon 🍳</div>
+      </div>
+      <div class="hero-avatar">PM</div>
+    </div>
+    <div class="hero-earnings">
+      <div class="hero-earn-main">
+        <div class="label">Today's earnings</div>
+        <div class="amount">₹3,840</div>
+        <div class="sub">+₹420 from yesterday</div>
+      </div>
+      <div class="hero-earn-bars">
+        <div class="earn-bar-row">
+          <span class="earn-bar-lbl">Mon</span>
+          <div class="earn-bar-track"><div class="earn-bar-fill" style="width:55%;background:var(--text3)"></div></div>
+        </div>
+        <div class="earn-bar-row">
+          <span class="earn-bar-lbl">Tue</span>
+          <div class="earn-bar-track"><div class="earn-bar-fill" style="width:70%;background:var(--text3)"></div></div>
+        </div>
+        <div class="earn-bar-row">
+          <span class="earn-bar-lbl">Wed</span>
+          <div class="earn-bar-track"><div class="earn-bar-fill" style="width:85%;background:var(--text3)"></div></div>
+        </div>
+        <div class="earn-bar-row">
+          <span class="earn-bar-lbl">Thu</span>
+          <div class="earn-bar-track"><div class="earn-bar-fill" style="width:90%;background:var(--text3)"></div></div>
+        </div>
+        <div class="earn-bar-row">
+          <span class="earn-bar-lbl" style="color:var(--amber)">Fri</span>
+          <div class="earn-bar-track"><div class="earn-bar-fill" style="width:100%;background:var(--amber)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metrics -->
+  <div class="section" style="padding-bottom:14px">
+    <div class="metrics-grid three">
+      <div class="metric">
+        <div class="metric-icon" style="background:var(--amber-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        </div>
+        <div class="metric-val">24</div>
+        <div class="metric-lbl">Orders today</div>
+        <div class="metric-delta delta-up">↑ 4 more</div>
+      </div>
+      <div class="metric">
+        <div class="metric-icon" style="background:var(--teal-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="metric-val">4.8</div>
+        <div class="metric-lbl">Avg rating</div>
+        <div class="metric-delta delta-up">↑ 0.1</div>
+      </div>
+      <div class="metric">
+        <div class="metric-icon" style="background:var(--purple-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="metric-val">18m</div>
+        <div class="metric-lbl">Avg prep time</div>
+        <div class="metric-delta delta-up">↓ 2m faster</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live orders -->
+  <div class="section" style="padding-bottom:12px">
+    <div class="s-title">
+      Live orders
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="chip c-coral">3 active</div>
+        <span class="see-all" onclick="goTo('orders')">View all</span>
+      </div>
+    </div>
+  </div>
+  <div class="live-strip" style="padding-bottom:4px">
+    <div class="live-card urgent" onclick="goTo('orders')">
+      <div class="lc-time urgent">04:12</div>
+      <div class="lc-name">Riya S. · #2847</div>
+      <div class="chip c-red" style="font-size:9.5px;padding:2px 7px">Urgent!</div>
+    </div>
+    <div class="live-card" onclick="goTo('orders')">
+      <div class="lc-time ok">12:30</div>
+      <div class="lc-name">Arjun K. · #2848</div>
+      <div class="chip c-teal" style="font-size:9.5px;padding:2px 7px">Cooking</div>
+    </div>
+    <div class="live-card new" onclick="goTo('orders')">
+      <div class="lc-time ok">New</div>
+      <div class="lc-name">Meera P. · #2849</div>
+      <div class="chip c-amber" style="font-size:9.5px;padding:2px 7px">Confirm?</div>
+    </div>
+    <div class="live-card" onclick="goTo('orders')">
+      <div class="lc-time cool">22:00</div>
+      <div class="lc-name">Suresh T. · #2850</div>
+      <div class="chip c-gray" style="font-size:9.5px;padding:2px 7px">Pending</div>
+    </div>
+  </div>
+
+  <!-- Quick actions -->
+  <div class="section" style="padding-bottom:12px">
+    <div class="s-title">Quick actions</div>
+  </div>
+  <div class="qa-grid" style="padding-bottom:20px">
+    <div class="qa-card" onclick="goTo('menu')">
+      <div class="qa-icon" style="background:var(--amber-bg)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="qa-title">Manage menu</div>
+        <div class="qa-sub">8 active dishes</div>
+      </div>
+    </div>
+    <div class="qa-card" onclick="toast('Inventory check opened')">
+      <div class="qa-icon" style="background:var(--coral-bg)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--coral)" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+      </div>
+      <div>
+        <div class="qa-title">Inventory</div>
+        <div class="qa-sub" style="color:var(--coral)">2 items low</div>
+      </div>
+    </div>
+    <div class="qa-card" onclick="goTo('history')">
+      <div class="qa-icon" style="background:var(--teal-bg)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <div class="qa-title">Earnings</div>
+        <div class="qa-sub">₹24.8k this week</div>
+      </div>
+    </div>
+    <div class="qa-card" onclick="toast('Ghost menu opened — 2 secret dishes')">
+      <div class="qa-icon" style="background:var(--purple-bg)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div>
+        <div class="qa-title">Ghost menu</div>
+        <div class="qa-sub">2 secret dishes</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dish performance -->
+  <div class="section" style="padding-bottom:12px">
+    <div class="s-title">Dish performance <span class="see-all">This week</span></div>
+  </div>
+  <div style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:8px">
+    <div class="dish-row">
+      <div class="dish-emoji">🍛</div>
+      <div class="dish-info">
+        <div class="dish-name">Chicken Biryani</div>
+        <div class="dish-bar-wrap"><div class="dish-bar" style="width:90%"></div></div>
+        <div class="dish-meta">142 orders · ★ 4.9</div>
+      </div>
+      <div class="dish-sales">₹4,544</div>
+    </div>
+    <div class="dish-row">
+      <div class="dish-emoji">🥘</div>
+      <div class="dish-info">
+        <div class="dish-name">Dal Makhani</div>
+        <div class="dish-bar-wrap"><div class="dish-bar" style="width:65%"></div></div>
+        <div class="dish-meta">89 orders · ★ 4.7</div>
+      </div>
+      <div class="dish-sales">₹2,136</div>
+    </div>
+    <div class="dish-row">
+      <div class="dish-emoji">🍢</div>
+      <div class="dish-info">
+        <div class="dish-name">Seekh Kebab</div>
+        <div class="dish-bar-wrap"><div class="dish-bar" style="width:48%"></div></div>
+        <div class="dish-meta">61 orders · ★ 4.8</div>
+      </div>
+      <div class="dish-sales">₹1,708</div>
+    </div>
+  </div>
+  <div style="height:8px"></div>
+</div><!-- end home -->
+
+<!-- ══════ ORDERS PAGE (KDS) ══════ -->
+<div class="page" id="p-orders">
+  <div class="orders-tabs">
+    <div class="o-tab active" onclick="switchTab(this,'new-orders')">New (3)</div>
+    <div class="o-tab" onclick="switchTab(this,'cooking-orders')">Cooking (2)</div>
+    <div class="o-tab" onclick="switchTab(this,'ready-orders')">Ready (1)</div>
+    <div class="o-tab" onclick="switchTab(this,'done-orders')">Done</div>
+  </div>
+
+  <!-- New orders -->
+  <div id="new-orders">
+
+    <!-- Urgent ticket -->
+    <div class="ticket new" style="border-color:rgba(224,82,82,.5)">
+      <div class="ticket-header">
+        <span class="ticket-id">#CR-2847 · Biryani Palace</span>
+        <span class="ticket-time urgent">04:12 left</span>
+      </div>
+      <div class="ticket-customer">
+        <div class="t-avatar">RS</div>
+        <span class="t-name">Riya Sharma</span>
+        <span class="t-dist">1.2 km</span>
+        <div class="chip c-red" style="font-size:9px;padding:2px 7px;margin-left:6px">Urgent</div>
+      </div>
+      <div class="ticket-items">
+        <div class="t-item">
+          <div class="t-item-qty">2</div>
+          <div class="t-item-name">Chicken Biryani</div>
+          <div class="t-item-price">₹640</div>
+        </div>
+        <div class="t-item">
+          <div class="t-item-qty">1</div>
+          <div class="t-item-name">Mango Lassi <span class="t-item-note">extra sweet</span></div>
+          <div class="t-item-price">₹90</div>
+        </div>
+        <div class="t-item">
+          <div class="t-item-qty">1</div>
+          <div class="t-item-name">Seekh Kebab</div>
+          <div class="t-item-price">₹280</div>
+        </div>
+      </div>
+      <div class="ticket-total">
+        <span class="t-total-lbl">Order total</span>
+        <span class="t-total-val">₹1,010</span>
+      </div>
+      <div class="ticket-footer">
+        <button class="t-btn t-btn-accept" onclick="acceptOrder(this,'2847')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Accept order
+        </button>
+        <button class="t-btn t-btn-decline" onclick="toast('Order #2847 declined')">Decline</button>
+      </div>
+    </div>
+
+    <!-- Normal new ticket -->
+    <div class="ticket new">
+      <div class="ticket-header">
+        <span class="ticket-id">#CR-2849 · Biryani Palace</span>
+        <span class="ticket-time ok">New order</span>
+      </div>
+      <div class="ticket-customer">
+        <div class="t-avatar">MP</div>
+        <span class="t-name">Meera Pillai</span>
+        <span class="t-dist">0.8 km</span>
+      </div>
+      <div class="ticket-items">
+        <div class="t-item">
+          <div class="t-item-qty">1</div>
+          <div class="t-item-name">Dal Makhani <span class="t-item-note">less spicy</span></div>
+          <div class="t-item-price">₹180</div>
+        </div>
+        <div class="t-item">
+          <div class="t-item-qty">3</div>
+          <div class="t-item-name">Butter Naan</div>
+          <div class="t-item-price">₹90</div>
+        </div>
+      </div>
+      <div class="ticket-total">
+        <span class="t-total-lbl">Order total</span>
+        <span class="t-total-val">₹270</span>
+      </div>
+      <div class="ticket-footer">
+        <button class="t-btn t-btn-accept" onclick="acceptOrder(this,'2849')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Accept
+        </button>
+        <button class="t-btn t-btn-decline" onclick="toast('Order #2849 declined')">Decline</button>
+      </div>
+    </div>
+
+    <div class="ticket new">
+      <div class="ticket-header">
+        <span class="ticket-id">#CR-2850 · Biryani Palace</span>
+        <span class="ticket-time ok">Just now</span>
+      </div>
+      <div class="ticket-customer">
+        <div class="t-avatar">ST</div>
+        <span class="t-name">Suresh Thampi</span>
+        <span class="t-dist">2.1 km</span>
+      </div>
+      <div class="ticket-items">
+        <div class="t-item">
+          <div class="t-item-qty">1</div>
+          <div class="t-item-name">Prawn Biryani</div>
+          <div class="t-item-price">₹420</div>
+        </div>
+      </div>
+      <div class="ticket-total">
+        <span class="t-total-lbl">Order total</span>
+        <span class="t-total-val">₹420</span>
+      </div>
+      <div class="ticket-footer">
+        <button class="t-btn t-btn-accept" onclick="acceptOrder(this,'2850')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Accept
+        </button>
+        <button class="t-btn t-btn-decline" onclick="toast('Order #2850 declined')">Decline</button>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+  </div><!-- end new-orders -->
+
+  <!-- Cooking orders -->
+  <div id="cooking-orders" style="display:none">
+    <div class="ticket cooking">
+      <div class="ticket-header">
+        <span class="ticket-id">#CR-2845 · Biryani Palace</span>
+        <span class="ticket-time ok">12:30 left</span>
+      </div>
+      <div class="ticket-customer">
+        <div class="t-avatar">AK</div>
+        <span class="t-name">Arjun Kumar</span>
+        <span class="t-dist">1.5 km</span>
+        <div class="chip c-teal" style="font-size:9px;padding:2px 7px;margin-left:6px">Cooking</div>
+      </div>
+      <div class="ticket-items">
+        <div class="t-item">
+          <div class="t-item-qty">1</div>
+          <div class="t-item-name">Chicken Biryani</div>
+          <div class="t-item-price">₹320</div>
+        </div>
+        <div class="t-item">
+          <div class="t-item-qty">2</div>
+          <div class="t-item-name">Mango Lassi</div>
+          <div class="t-item-price">₹180</div>
+        </div>
+      </div>
+      <div class="ticket-total">
+        <span class="t-total-lbl">Order total</span>
+        <span class="t-total-val">₹500</span>
+      </div>
+      <div class="ticket-footer">
+        <button class="t-btn t-btn-ready" onclick="toast('Order #2845 marked ready!')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Mark ready
+        </button>
+        <button class="t-btn t-btn-outline btn-ghost" onclick="toast('Added 5 min to order #2845')">+5 min</button>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- Ready -->
+  <div id="ready-orders" style="display:none">
+    <div class="ticket ready">
+      <div class="ticket-header">
+        <span class="ticket-id">#CR-2843 · Biryani Palace</span>
+        <span class="ticket-time" style="color:var(--purple)">Ready!</span>
+      </div>
+      <div class="ticket-customer">
+        <div class="t-avatar">LV</div>
+        <span class="t-name">Lakshmi Venkat</span>
+        <span class="t-dist">0.6 km</span>
+        <div class="chip c-purple" style="font-size:9px;padding:2px 7px;margin-left:6px">Awaiting rider</div>
+      </div>
+      <div class="ticket-items">
+        <div class="t-item">
+          <div class="t-item-qty">2</div>
+          <div class="t-item-name">Veg Biryani</div>
+          <div class="t-item-price">₹440</div>
+        </div>
+      </div>
+      <div class="ticket-total">
+        <span class="t-total-lbl">Order total</span>
+        <span class="t-total-val">₹440</span>
+      </div>
+      <div class="ticket-footer">
+        <button class="t-btn t-btn-dispatch" onclick="toast('Dispatch signal sent to rider')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B4AAFB" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Signal rider
+        </button>
+        <button class="t-btn btn-ghost" onclick="toast('Reported issue with order #2843')">Report issue</button>
+      </div>
+    </div>
+    <div style="height:10px"></div>
+  </div>
+
+  <!-- Done -->
+  <div id="done-orders" style="display:none">
+    <div style="padding:60px 20px;text-align:center">
+      <div style="font-size:48px;margin-bottom:16px">✅</div>
+      <div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--white);margin-bottom:8px">All caught up!</div>
+      <div style="font-size:13px;color:var(--text2)">Completed orders appear in History</div>
+    </div>
+  </div>
+
+</div><!-- end orders page -->
+
+<!-- ══════ HISTORY PAGE ══════ -->
+<div class="page" id="p-history">
+
+  <!-- Earnings banner -->
+  <div class="earnings-banner">
+    <div class="eb-row">
+      <div>
+        <div class="eb-period">This week's earnings</div>
+        <div class="eb-amount">₹24,840</div>
+        <div class="eb-change">↑ 18% vs last week</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Orders</div>
+        <div style="font-family:'DM Mono',monospace;font-size:22px;font-weight:500;color:var(--white)">148</div>
+        <div style="font-size:11px;color:var(--teal-lt)">avg ₹167/order</div>
+      </div>
+    </div>
+    <div class="eb-pills">
+      <div class="chip c-teal">₹8,240 Mon</div>
+      <div class="chip c-amber">₹4,120 tips</div>
+      <div class="chip c-purple">₹1,200 bonus</div>
+    </div>
+  </div>
+
+  <!-- Period selector -->
+  <div class="period-tabs">
+    <div class="period-tab active" onclick="setPeriod(this)">Week</div>
+    <div class="period-tab" onclick="setPeriod(this)">Month</div>
+    <div class="period-tab" onclick="setPeriod(this)">3 Months</div>
+    <div class="period-tab" onclick="setPeriod(this)">All time</div>
+  </div>
+
+  <!-- Mini chart -->
+  <div class="mini-chart">
+    <div class="chart-bars">
+      <div>
+        <div class="c-bar" style="height:45%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Mon</div>
+      </div>
+      <div>
+        <div class="c-bar" style="height:62%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Tue</div>
+      </div>
+      <div>
+        <div class="c-bar" style="height:55%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Wed</div>
+      </div>
+      <div>
+        <div class="c-bar" style="height:78%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Thu</div>
+      </div>
+      <div>
+        <div class="c-bar active" style="height:100%"></div>
+        <div class="c-bar-lbl" style="color:var(--amber)">Fri</div>
+      </div>
+      <div>
+        <div class="c-bar" style="height:88%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Sat</div>
+      </div>
+      <div>
+        <div class="c-bar" style="height:70%" onclick="this.classList.toggle('active')"></div>
+        <div class="c-bar-lbl">Sun</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" style="padding-bottom:12px">
+    <div class="s-title">Recent orders</div>
+  </div>
+
+  <!-- History rows -->
+  <div style="background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="hist-row">
+      <div class="hist-icon">🍛</div>
+      <div class="hist-info">
+        <div class="hist-order">Chicken Biryani × 2</div>
+        <div class="hist-sub">#CR-2844 · Arjun K. · Today 1:20 PM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹640</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★★</span> 5.0</div>
+      </div>
+    </div>
+    <div class="hist-row">
+      <div class="hist-icon">🥘</div>
+      <div class="hist-info">
+        <div class="hist-order">Dal Makhani + Naan</div>
+        <div class="hist-sub">#CR-2843 · Meera V. · Today 12:45 PM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹270</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★</span> 4.0</div>
+      </div>
+    </div>
+    <div class="hist-row">
+      <div class="hist-icon">🍢</div>
+      <div class="hist-info">
+        <div class="hist-order">Seekh Kebab × 3</div>
+        <div class="hist-sub">#CR-2842 · Priya R. · Today 11:30 AM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹840</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★★</span> 4.8</div>
+      </div>
+    </div>
+    <div class="hist-row">
+      <div class="hist-icon">🦐</div>
+      <div class="hist-info">
+        <div class="hist-order">Prawn Biryani</div>
+        <div class="hist-sub">#CR-2841 · Kavya M. · Today 10:15 AM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹420</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★★</span> 5.0</div>
+      </div>
+    </div>
+    <div class="hist-row">
+      <div class="hist-icon">🍗</div>
+      <div class="hist-info">
+        <div class="hist-order">Chicken Tikka × 2</div>
+        <div class="hist-sub">#CR-2840 · Rohit S. · Yesterday 8:40 PM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹560</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★</span> 4.5</div>
+      </div>
+    </div>
+    <div class="hist-row">
+      <div class="hist-icon">🥗</div>
+      <div class="hist-info">
+        <div class="hist-order">Raita + Papad</div>
+        <div class="hist-sub">#CR-2839 · Sneha T. · Yesterday 7:20 PM</div>
+      </div>
+      <div class="hist-meta">
+        <div class="hist-amount">₹110</div>
+        <div class="hist-rating"><span class="hist-stars">★★★★★</span> 5.0</div>
+      </div>
+    </div>
+  </div>
+  <div style="height:10px"></div>
+</div><!-- end history -->
+
+<!-- ══════ MENU PAGE (extra) ══════ -->
+<div class="page" id="p-menu">
+
+  <div class="section" style="padding-bottom:14px">
+    <div class="s-title">
+      Your menu
+      <button class="btn btn-amber" style="height:34px;padding:0 14px;font-size:12px" onclick="toast('Add new dish opened')">+ Add dish</button>
+    </div>
+
+    <!-- Availability toggles -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+      <div class="chip c-teal">8 active</div>
+      <div class="chip c-gray">2 paused</div>
+      <div class="chip c-purple">2 ghost</div>
+    </div>
+  </div>
+
+  <!-- Menu items -->
+  <div style="margin-bottom:12px">
+    <div style="padding:8px 18px 6px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">Bestsellers</div>
+
+    <div class="menu-item-card">
+      <div class="mic-header">
+        <div class="mic-emoji">🍛</div>
+        <div class="mic-info">
+          <div style="display:flex;align-items:center">
+            <div class="mic-name">Chicken Biryani</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div class="mic-price">₹320</div>
+            <div class="chip c-amber" style="font-size:9.5px;padding:2px 8px">Top seller</div>
+          </div>
+        </div>
+        <button class="mic-toggle" onclick="toggleDish(this)">
+          <div class="mic-thumb"></div>
+        </button>
+      </div>
+      <div class="mic-controls">
+        <span class="mic-rating">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.9
+        </span>
+        <span class="mic-orders">142 orders this week</span>
+        <button class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;border-radius:6px" onclick="toast('Edit dish opened')">Edit</button>
+      </div>
+    </div>
+
+    <div class="menu-item-card">
+      <div class="mic-header">
+        <div class="mic-emoji">🥘</div>
+        <div class="mic-info">
+          <div class="mic-name">Dal Makhani</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div class="mic-price">₹180</div>
+          </div>
+        </div>
+        <button class="mic-toggle" onclick="toggleDish(this)">
+          <div class="mic-thumb"></div>
+        </button>
+      </div>
+      <div class="mic-controls">
+        <span class="mic-rating">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="var(--amber)" stroke="var(--amber)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          4.7
+        </span>
+        <span class="mic-orders">89 orders this week</span>
+        <button class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;border-radius:6px" onclick="toast('Edit dish opened')">Edit</button>
+      </div>
+    </div>
+
+    <div style="padding:8px 18px 6px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">Ghost menu <span style="font-size:9px;color:var(--purple);background:var(--purple-bg);padding:2px 7px;border-radius:10px;letter-spacing:.04em">Loyal customers only</span></div>
+
+    <div class="menu-item-card" style="border-color:rgba(139,124,246,.3)">
+      <div class="mic-header">
+        <div class="mic-emoji">🫕</div>
+        <div class="mic-info">
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="mic-name">Secret Nihari</div>
+            <div class="ghost-label">Ghost</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div class="mic-price">₹480</div>
+            <div class="chip c-purple" style="font-size:9.5px;padding:2px 8px">5+ orders unlock</div>
+          </div>
+        </div>
+        <button class="mic-toggle" onclick="toggleDish(this)">
+          <div class="mic-thumb"></div>
+        </button>
+      </div>
+      <div class="mic-controls">
+        <span class="mic-rating" style="color:var(--purple)">12 loyal customers</span>
+        <button class="btn btn-ghost" style="height:28px;padding:0 10px;font-size:11px;border-radius:6px" onclick="toast('Edit ghost dish')">Edit</button>
+      </div>
+    </div>
+
+    <div style="padding:8px 18px 6px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text3)">Paused</div>
+    <div class="menu-item-card" style="opacity:.6">
+      <div class="mic-header">
+        <div class="mic-emoji">🦐</div>
+        <div class="mic-info">
+          <div class="mic-name" style="color:var(--text2)">Prawn Biryani</div>
+          <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+            <div class="mic-price" style="color:var(--text3)">₹420</div>
+            <div class="chip c-red" style="font-size:9.5px;padding:2px 8px">Low stock</div>
+          </div>
+        </div>
+        <button class="mic-toggle off" onclick="toggleDish(this)">
+          <div class="mic-thumb"></div>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Inventory alerts -->
+  <div class="section" style="padding-bottom:12px">
+    <div class="s-title">Inventory alerts</div>
+  </div>
+  <div style="margin:0 18px 20px;display:flex;flex-direction:column;gap:8px">
+    <div style="background:var(--red-bg);border:1px solid rgba(224,82,82,.3);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:22px">🦐</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:500;color:var(--white);margin-bottom:2px">Prawns running low</div>
+        <div style="font-size:12px;color:var(--text2)">Estimated 2 more orders</div>
+      </div>
+      <button class="btn btn-ghost" style="height:32px;padding:0 12px;font-size:11.5px;border-radius:6px" onclick="toast('Reorder request sent')">Reorder</button>
+    </div>
+    <div style="background:var(--amber-bg);border:1px solid rgba(212,135,58,.3);border-radius:var(--r-sm);padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="font-size:22px">🥛</div>
+      <div style="flex:1">
+        <div style="font-size:13.5px;font-weight:500;color:var(--white);margin-bottom:2px">Full cream milk</div>
+        <div style="font-size:12px;color:var(--text2)">Expiring in 2 days · Auto-discount?</div>
+      </div>
+      <button class="btn btn-amber" style="height:32px;padding:0 12px;font-size:11.5px;border-radius:6px" onclick="toast('Auto-discount activated for lassi!')">Discount</button>
+    </div>
+  </div>
+</div><!-- end menu -->
+
+<!-- ══════ PROFILE PAGE ══════ -->
+<div class="page" id="p-profile">
+  <!-- Hero -->
+  <div class="profile-hero">
+    <div class="ph-top">
+      <div class="ph-avatar">PM</div>
+      <div class="ph-info">
+        <div class="ph-name">Priya Menon</div>
+        <div class="ph-handle">@priyaskitchen · Indiranagar, BLR</div>
+        <div class="ph-chips">
+          <div class="chip c-teal">Co-op member</div>
+          <div class="chip c-amber">Top chef ★</div>
+        </div>
+      </div>
+      <button class="ph-edit-btn" onclick="toast('Edit profile opened')">
+        <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Edit
+      </button>
+    </div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6">
+      Speciality in Hyderabadi dum biryani & Mughlai cuisine. 8 years experience. Co-op founding member.
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="ph-stats">
+    <div class="ph-stat">
+      <div class="ph-stat-val">1.2k</div>
+      <div class="ph-stat-lbl">Orders</div>
+    </div>
+    <div class="ph-stat">
+      <div class="ph-stat-val">4.8★</div>
+      <div class="ph-stat-lbl">Rating</div>
+    </div>
+    <div class="ph-stat">
+      <div class="ph-stat-val">₹3.4L</div>
+      <div class="ph-stat-lbl">Earned</div>
+    </div>
+    <div class="ph-stat">
+      <div class="ph-stat-val">820</div>
+      <div class="ph-stat-lbl">Tokens</div>
+    </div>
+  </div>
+
+  <!-- Co-op card -->
+  <div class="coop-card">
+    <div class="cc-title">Co-op equity progress</div>
+    <div class="cc-sub">820 tokens earned · Member since Jan 2024</div>
+    <div class="cc-bar-wrap">
+      <div class="cc-bar" style="width:82%"></div>
+    </div>
+    <div class="cc-meta">
+      <div class="cc-tokens"><span>820</span> / 1000 tokens — next dividend tier</div>
+      <div class="chip c-teal" style="font-size:9.5px">180 away</div>
+    </div>
+  </div>
+
+  <!-- Kitchen stats -->
+  <div style="padding:8px 18px 10px">
+    <div class="s-title-plain">Kitchen performance</div>
+  </div>
+  <div class="kitchen-stats">
+    <div class="ks-card">
+      <div class="ks-label">Avg prep time</div>
+      <div class="ks-val">18m</div>
+      <div class="ks-tag delta-up">↓ 2m faster this week</div>
+    </div>
+    <div class="ks-card">
+      <div class="ks-label">Order acceptance</div>
+      <div class="ks-val">96%</div>
+      <div class="ks-tag delta-up">↑ 3% vs last week</div>
+    </div>
+    <div class="ks-card">
+      <div class="ks-label">Repeat customers</div>
+      <div class="ks-val">68%</div>
+      <div class="ks-tag" style="color:var(--text2)">Platform avg 42%</div>
+    </div>
+    <div class="ks-card">
+      <div class="ks-label">Dishes on menu</div>
+      <div class="ks-val">10</div>
+      <div class="ks-tag" style="color:var(--text2)">2 ghost · 2 paused</div>
+    </div>
+  </div>
+
+  <!-- Menu sections -->
+  <div style="margin-bottom:8px">
+    <div style="background:var(--card)">
+      <div class="menu-item" onclick="goTo('menu')">
+        <div class="mi-icon" style="background:var(--amber-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <div class="mi-text">
+          <div class="mi-title">Manage menu</div>
+          <div class="mi-sub">10 dishes · 2 ghost</div>
+        </div>
+        <div class="mi-arrow"></div>
+      </div>
+      <div class="menu-item" onclick="goTo('history')">
+        <div class="mi-icon" style="background:var(--teal-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="mi-text">
+          <div class="mi-title">Earnings & payouts</div>
+          <div class="mi-sub">₹3.4L lifetime earned</div>
+        </div>
+        <div class="mi-arrow"></div>
+      </div>
+      <div class="menu-item" onclick="toast('Subscription plan opened')">
+        <div class="mi-icon" style="background:var(--purple-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+        <div class="mi-text">
+          <div class="mi-title">Meal subscriptions</div>
+          <div class="mi-sub">4 active tiffin plans</div>
+        </div>
+        <div class="mi-arrow"></div>
+      </div>
+    </div>
+
+    <div style="background:var(--card);margin-top:8px">
+      <!-- Kitchen hours toggles -->
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border)">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);margin-bottom:12px">Kitchen hours</div>
+        <div class="toggle-row" style="padding:8px 0;border-bottom:none">
+          <div>
+            <div style="font-size:14px;font-weight:500;color:var(--white)">Lunch service</div>
+            <div style="font-size:12px;color:var(--text2)">11:00 AM – 3:00 PM</div>
+          </div>
+          <div class="toggle-track on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="toggle-row" style="padding:8px 0;border-bottom:none">
+          <div>
+            <div style="font-size:14px;font-weight:500;color:var(--white)">Dinner service</div>
+            <div style="font-size:12px;color:var(--text2)">6:00 PM – 10:00 PM</div>
+          </div>
+          <div class="toggle-track on" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+        </div>
+        <div class="toggle-row" style="padding:8px 0;border-bottom:none">
+          <div>
+            <div style="font-size:14px;font-weight:500;color:var(--white)">Weekend brunch</div>
+            <div style="font-size:12px;color:var(--text2)">9:00 AM – 12:00 PM</div>
+          </div>
+          <div class="toggle-track" onclick="this.classList.toggle('on')"><div class="toggle-thumb"></div></div>
+        </div>
+      </div>
+
+      <div class="menu-item" onclick="toast('Help & support opened')">
+        <div class="mi-icon" style="background:var(--bg3)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="mi-text">
+          <div class="mi-title">Help & support</div>
+          <div class="mi-sub">Chat with CoRide team</div>
+        </div>
+        <div class="mi-arrow"></div>
+      </div>
+      <div class="menu-item" onclick="toast('Signing out...')">
+        <div class="mi-icon" style="background:var(--red-bg)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </div>
+        <div class="mi-text"><div class="mi-title" style="color:var(--red)">Sign out</div></div>
+      </div>
+    </div>
+  </div>
+  <div style="height:12px"></div>
+</div><!-- end profile -->
+
+</div><!-- end content -->
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="ni active" onclick="goTo('home')" id="ni-home">
+    <div class="ni-icon"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <div class="ni-lbl">Home</div>
+    <div class="ni-dot"></div>
+  </div>
+  <div class="ni" onclick="goTo('orders')" id="ni-orders">
+    <div class="ni-icon">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      <div class="ni-badge">3</div>
+    </div>
+    <div class="ni-lbl">Orders</div>
+    <div class="ni-dot"></div>
+  </div>
+  <div class="ni" onclick="goTo('history')" id="ni-history">
+    <div class="ni-icon"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+    <div class="ni-lbl">History</div>
+    <div class="ni-dot"></div>
+  </div>
+  <div class="ni" onclick="goTo('menu')" id="ni-menu">
+    <div class="ni-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+    <div class="ni-lbl">Menu</div>
+    <div class="ni-dot"></div>
+  </div>
+  <div class="ni" onclick="goTo('profile')" id="ni-profile">
+    <div class="ni-icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+    <div class="ni-lbl">Profile</div>
+    <div class="ni-dot"></div>
+  </div>
+</nav>
+</div><!-- shell -->
+
+<!-- Toast -->
+<div class="toast" id="toastEl">
+  <div class="t-dot"></div>
+  <span id="toastTxt"></span>
+</div>
+
+<script>
+const pageMap={home:'p-home',orders:'p-orders',history:'p-history',menu:'p-menu',profile:'p-profile'};
+const navMap={home:'ni-home',orders:'ni-orders',history:'ni-history',menu:'ni-menu',profile:'ni-profile'};
+
+function goTo(pg){
+  Object.values(pageMap).forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('active')});
+  const el=document.getElementById(pageMap[pg]);if(el)el.classList.add('active');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById(navMap[pg]);if(ni)ni.classList.add('active');
+
+  const logo=document.querySelector('.tb-logo');
+  const titles={home:'Kitchen<span style="color:var(--amber);font-style:italic">OS</span>',
+    orders:'Live orders',history:'History & earnings',
+    menu:'Menu manager',profile:'Chef profile'};
+  if(pg==='home'){logo.innerHTML=titles.home;logo.style.fontSize='18px'}
+  else{logo.textContent=titles[pg]||'KitchenOS';logo.style.fontSize='16px'}
+
+  document.getElementById('content').scrollTop=0;
+}
+
+function switchTab(el,section){
+  document.querySelectorAll('.o-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['new-orders','cooking-orders','ready-orders','done-orders'].forEach(id=>{
+    const s=document.getElementById(id);
+    if(s)s.style.display=id===section?'block':'none';
+  });
+}
+
+function toggleStatus(){
+  const btn=document.getElementById('statusToggle');
+  const lbl=document.getElementById('statusLbl');
+  const isOnline=btn.classList.contains('offline');
+  btn.classList.toggle('offline',!isOnline);
+  lbl.textContent=isOnline?'Online':'Offline';
+  toast(isOnline?'You are now online — accepting orders':'You are offline — orders paused');
+}
+
+function toggleDish(btn){
+  btn.classList.toggle('off');
+  const isOn=!btn.classList.contains('off');
+  toast(isOn?'Dish is now available':'Dish paused — hidden from customers');
+}
+
+function acceptOrder(btn,id){
+  btn.textContent='✓ Accepted';
+  btn.style.background='var(--teal)';
+  btn.disabled=true;
+  toast('Order #'+id+' accepted — start cooking!');
+  const badge=document.querySelector('#ni-orders .ni-badge');
+  if(badge){const n=parseInt(badge.textContent)-1;badge.textContent=n;if(n<1)badge.style.display='none'}
+}
+
+function setPeriod(el){
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toastEl');
+  document.getElementById('toastTxt').textContent=msg;
+  el.classList.add('show');
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>el.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>

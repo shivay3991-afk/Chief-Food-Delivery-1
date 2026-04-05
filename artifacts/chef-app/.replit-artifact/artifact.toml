@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "CoRide Kitchen — Chef App"
+version = "1.0.0"
+id = "artifacts/chef-app"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 26022
+
+[services.development]
+run = "pnpm --filter @workspace/chef-app run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/chef-app", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/chef-app", "run", "serve" ]
+
+[services.env]
+PORT = "26022"
+BASE_PATH = "/"
