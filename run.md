@@ -1,200 +1,171 @@
-# CoRide Kitchen — Run Reference
+# CoRide Kitchen — Local Setup Guide
 
-All commands are run from the **project root** (`/home/runner/workspace`).
+## Step 1: Install Required Tools
+
+Before anything else, install these on your computer:
+
+| Tool | Download Link | Why you need it |
+|------|--------------|-----------------|
+| **Node.js v20+** | https://nodejs.org | JavaScript runtime |
+| **pnpm** | https://pnpm.io/installation | Package manager (replaces npm) |
+| **VS Code** | https://code.visualstudio.com | Code editor |
+| **Expo Go** (phone) | App Store / Play Store | Preview the mobile app on your phone |
+
+After installing Node.js, install pnpm by running in your terminal:
+```bash
+npm install -g pnpm
+```
+
+---
+
+## Step 2: Extract & Open the Project
+
+1. Download and unzip the project ZIP file
+2. Open VS Code
+3. Go to **File → Open Folder** and select the unzipped folder
+4. Open the VS Code terminal: **Terminal → New Terminal**
+
+---
+
+## Step 3: Install Dependencies
+
+In the VS Code terminal, run:
+```bash
+pnpm install
+```
+This installs everything the project needs. Run it once, or again whenever you add new packages.
+
+---
+
+## Step 4: Set Up Environment Variables
+
+Create a file called `.env` in the project root with the following:
+```env
+DATABASE_URL=postgres://your_user:your_password@localhost:5432/your_db
+NODE_ENV=development
+```
+
+> If you don't have PostgreSQL, you can skip `DATABASE_URL` for now — the Chef App uses mock data and will still run without a real database.
+
+---
+
+## Step 5: Run the Chef App (Mobile)
+
+Open **3 separate terminals** in VS Code (click the `+` button in the terminal panel):
+
+### Terminal 1 — API Server
+```bash
+PORT=8080 pnpm --filter @workspace/api-server run dev
+```
+You should see: `Server listening on port 8080`
+
+### Terminal 2 — Chef App
+```bash
+PORT=26022 pnpm --filter @workspace/chef-app run dev
+```
+You should see a **QR code** appear in the terminal.
+
+### Terminal 3 — (Optional) Canvas / Component Preview
+```bash
+PORT=8081 BASE_PATH=/__mockup pnpm --filter @workspace/mockup-sandbox run dev
+```
+Open http://localhost:8081/__mockup in your browser to see it.
+
+---
+
+## Step 6: View the App
+
+You have 3 options to see the Chef App:
+
+### Option A — On your Phone (Best experience)
+1. Install **Expo Go** from the App Store or Play Store
+2. Make sure your phone is on the **same Wi-Fi** as your computer
+3. In Terminal 2, you'll see a QR code — scan it with:
+   - **iPhone**: use the default Camera app
+   - **Android**: use the Expo Go app directly
+
+### Option B — In your Browser
+After running Terminal 2, open:
+```
+http://localhost:26022
+```
+
+### Option C — Android Emulator / iOS Simulator
+In Terminal 2, press:
+- `a` — open Android emulator (requires Android Studio)
+- `i` — open iOS simulator (Mac only, requires Xcode)
+- `w` — open in web browser
 
 ---
 
 ## Project Structure
 
 ```
-/home/runner/workspace/
+project-root/
 ├── artifacts/
-│   ├── api-server/        — Express API server (@workspace/api-server)
-│   ├── chef-app/          — Expo React Native mobile app (@workspace/chef-app)
-│   └── mockup-sandbox/    — Vite component preview canvas (@workspace/mockup-sandbox)
+│   ├── api-server/      — Backend API (Express + PostgreSQL)
+│   ├── chef-app/        — Mobile App (Expo / React Native)
+│   └── mockup-sandbox/  — UI component preview (Vite)
 ├── lib/
-│   ├── api-client-react/  — Generated React Query hooks
-│   ├── api-spec/          — OpenAPI spec + codegen config
-│   ├── api-zod/           — Generated Zod schemas
-│   └── db/                — Drizzle ORM schema + migrations
-├── scripts/               — Shared utility scripts
-├── pnpm-workspace.yaml    — Workspace catalog & package discovery
-├── tsconfig.json          — Root TS solution file (libs only)
-└── tsconfig.base.json     — Shared strict TS defaults
+│   ├── api-spec/        — API contract (OpenAPI)
+│   ├── api-zod/         — Auto-generated data validators
+│   ├── api-client-react/— Auto-generated API hooks
+│   └── db/              — Database schema (Drizzle ORM)
+├── scripts/             — Utility scripts
+├── pnpm-workspace.yaml  — Monorepo config
+└── .env                 — Your local environment variables (create this)
 ```
 
 ---
 
-## Prerequisites
-
-- **Node.js**: v24
-- **Package manager**: pnpm
-- **Install all dependencies** (run once, or after adding packages):
-  ```bash
-  pnpm install
-  ```
-
----
-
-## Running Each Service
-
-### 1. API Server
-- **Package**: `@workspace/api-server`
-- **Path**: `artifacts/api-server/`
-- **Port**: `8080` (set via `PORT` env var)
-- **Preview path**: `/api`
-- **Health check**: `/api/healthz`
+## Useful Commands
 
 ```bash
-# Development (build then start with hot reload)
-pnpm --filter @workspace/api-server run dev
+# Install all dependencies
+pnpm install
 
-# Build only
-pnpm --filter @workspace/api-server run build
-
-# Start only (after build)
-pnpm --filter @workspace/api-server run start
-```
-
-**Required env vars:**
-| Variable | Value | Notes |
-|----------|-------|-------|
-| `PORT` | `8080` | Server listen port |
-| `NODE_ENV` | `development` / `production` | |
-| `DATABASE_URL` | `postgres://...` | PostgreSQL connection string |
-
----
-
-### 2. Chef App (Expo / React Native)
-- **Package**: `@workspace/chef-app`
-- **Path**: `artifacts/chef-app/`
-- **Port**: `26022` (set via `PORT` env var)
-- **Preview path**: `/` (Expo domain routing)
-
-```bash
-# Development (Expo dev server)
-pnpm --filter @workspace/chef-app run dev
-
-# Build (web export)
-pnpm --filter @workspace/chef-app run build
-
-# Serve production build
-pnpm --filter @workspace/chef-app run serve
-```
-
-**Required env vars:**
-| Variable | Value | Notes |
-|----------|-------|-------|
-| `PORT` | `26022` | Expo Metro bundler port |
-| `REPLIT_EXPO_DEV_DOMAIN` | set by Replit | Expo proxy domain |
-| `REPLIT_DEV_DOMAIN` | set by Replit | Public dev domain |
-| `REPL_ID` | set by Replit | Repl identifier |
-
-The full dev command (as run by the workflow):
-```bash
-EXPO_PACKAGER_PROXY_URL=https://$REPLIT_EXPO_DEV_DOMAIN \
-EXPO_PUBLIC_DOMAIN=$REPLIT_DEV_DOMAIN \
-EXPO_PUBLIC_REPL_ID=$REPL_ID \
-REACT_NATIVE_PACKAGER_HOSTNAME=$REPLIT_DEV_DOMAIN \
-pnpm exec expo start --localhost --port $PORT
-```
-
----
-
-### 3. Mockup Sandbox (Canvas / Component Preview)
-- **Package**: `@workspace/mockup-sandbox`
-- **Path**: `artifacts/mockup-sandbox/`
-- **Port**: `8081` (set via `PORT` env var)
-- **Preview path**: `/__mockup`
-
-```bash
-# Development
-pnpm --filter @workspace/mockup-sandbox run dev
-
-# Build
-pnpm --filter @workspace/mockup-sandbox run build
-
-# Preview production build
-pnpm --filter @workspace/mockup-sandbox run preview
-```
-
-**Required env vars:**
-| Variable | Value |
-|----------|-------|
-| `PORT` | `8081` |
-| `BASE_PATH` | `/__mockup` |
-
----
-
-## Running All Services Together
-
-Replit manages this automatically via workflows. To start everything manually:
-
-```bash
-# Terminal 1 — API Server
+# Run API server (port 8080)
 PORT=8080 pnpm --filter @workspace/api-server run dev
 
-# Terminal 2 — Chef App
+# Run Chef App / mobile (port 26022)
 PORT=26022 pnpm --filter @workspace/chef-app run dev
 
-# Terminal 3 — Mockup Sandbox
+# Run Canvas preview (port 8081)
 PORT=8081 BASE_PATH=/__mockup pnpm --filter @workspace/mockup-sandbox run dev
-```
 
----
-
-## Library & Codegen Commands
-
-```bash
-# Regenerate API hooks + Zod schemas from OpenAPI spec
-pnpm --filter @workspace/api-spec run codegen
-
-# Push DB schema changes to development database
-pnpm --filter @workspace/db run push
-
-# Force push (destructive, dev only)
-pnpm --filter @workspace/db run push-force
-```
-
----
-
-## Typecheck & Build
-
-```bash
-# Full typecheck (libs first, then all leaf packages)
+# Check for TypeScript errors across all packages
 pnpm run typecheck
 
-# Typecheck libs only
-pnpm run typecheck:libs
+# Regenerate API code from OpenAPI spec
+pnpm --filter @workspace/api-spec run codegen
 
-# Build all packages
-pnpm run build
-
-# Typecheck a single package
-pnpm --filter @workspace/api-server run typecheck
-pnpm --filter @workspace/chef-app run typecheck
-pnpm --filter @workspace/mockup-sandbox run typecheck
+# Push database schema changes (dev only)
+pnpm --filter @workspace/db run push
 ```
 
 ---
 
-## Proxy Routing (Shared Dev Proxy on port 80)
+## Recommended VS Code Extensions
 
-All services are accessed through a shared reverse proxy at `localhost:80`:
+Install these for the best experience:
 
-| Path | Service | Local Port |
-|------|---------|------------|
-| `/api` | API Server | 8080 |
-| `/` | Chef App (Expo) | 26022 |
-| `/__mockup` | Mockup Sandbox | 8081 |
+- **ESLint** — `dbaeumer.vscode-eslint`
+- **Prettier** — `esbenp.prettier-vscode`
+- **TypeScript** — built-in
+- **Expo Tools** — `expo.vscode-expo-tools`
+- **Tailwind CSS IntelliSense** — `bradlc.vscode-tailwindcss`
 
-> Always use `localhost:80/<path>` for curl/testing — never call service ports directly.
+Install via VS Code: press `Ctrl+Shift+X` (or `Cmd+Shift+X` on Mac), search the name, click Install.
 
 ---
 
-## Status Check
+## Troubleshooting
 
-```bash
-# API health check
-curl localhost:80/api/healthz
-```
+| Problem | Fix |
+|---------|-----|
+| `pnpm: command not found` | Run `npm install -g pnpm` first |
+| `Port already in use` | Change the PORT number or kill the process using that port |
+| QR code not working | Make sure your phone and computer are on the same Wi-Fi |
+| App shows blank screen | Wait 10–15 seconds for the bundle to compile, then refresh |
+| TypeScript errors | Run `pnpm install` again, then `pnpm run typecheck` |
+| Database errors | Check your `DATABASE_URL` in `.env`, or skip DB for mock-data-only mode |
